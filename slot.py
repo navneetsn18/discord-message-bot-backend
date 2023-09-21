@@ -3,6 +3,8 @@ import json
 import threading
 import time
 import requests
+import subprocess
+import os
 
 channel_urls = {
     "test": "1118099267421212732",
@@ -13,17 +15,25 @@ channel_urls = {
 }
 
 payload = json.dumps({
-  "mobile_network_type": "unknown",
-  "content": "TEAM NAME - Team NS\n\nIGN- NS彡Negi\nID - 5118720160\nDISCORD TAG- <@518717935351627817> \n\nIGN - NS彡RAWAT\nID - 5142138048\nDISCORD TAG - <@683524169731670067> \n\nIGN - botlikeDEEPZI\nID - 55525406801\nDISCORD TAG- <@758947828696875030> \n\nIGN - NSツACE\nID - 55630052510\nDISCORD TAG - <@686253133818626110> \n\n(OPTIONALS)\nIGN - atankwadiboss\nID - 570448226\nDISCORD TAG -\n\nIGN - NS彡LUV\nID - 583882197\nDISCORD TAG -",
-  "tts": False,
-  "flags": 0
+    "mobile_network_type": "unknown",
+    "content": "TEAM NAME - Team NS\n\nIGN- NS彡Negi\nID - 5118720160\nDISCORD TAG- <@518717935351627817> \n\nIGN - NS彡RAWAT\nID - 5142138048\nDISCORD TAG - <@683524169731670067> \n\nIGN - botlikeDEEPZI\nID - 55525406801\nDISCORD TAG- <@758947828696875030> \n\nIGN - NSツACE\nID - 55630052510\nDISCORD TAG - <@686253133818626110> \n\n(OPTIONALS)\nIGN - atankwadiboss\nID - 570448226\nDISCORD TAG -\n\nIGN - NS彡LUV\nID - 583882197\nDISCORD TAG -",
+    "tts": False,
+    "flags": 0
+})
+
+testPayload = json.dumps({
+    "mobile_network_type": "unknown",
+    "content": "Booking Slots for Today!!",
+    "tts": False,
+    "flags": 0
 })
 
 headers = {
-  'Cookie': '__dcfduid=71a5e270e21911eda7d527c35b533d1e; __sdcfduid=71a5e271e21911eda7d527c35b533d1eee1da1e23a275b8013c901c63bcaee7367cf44d366b133dafd9cadeee693dfa7; __cfruid=84f26683734a341bbf2183fe0872e1537c9142c2-1695244587; cf_clearance=u8dspIx6OXzjipIMSj1B_FVuZXGTsI3SMYf72PQY_sE-1695244592-0-1-7ab1e94a.8d7dd66c.2e092a70-0.2.1695244592; __cfruid=66fce3e8dbb31112285712e12fdce56b093da831-1695246154; __dcfduid=9e7dd8a657fe11eea37d0e3f2b1973ab; __sdcfduid=9e7dd8a657fe11eea37d0e3f2b1973abc74593cdc688e1f3eef563de743b29f38ba8ff6f4c18815c9c2157621ae95dd0',
-  'authorization': 'NzU4OTQ3ODI4Njk2ODc1MDMw.G46Ixn.RFc45T3EbeaeYyid2WJsKSPfxw6sqracsOteZw',
-  'Content-Type': 'application/json'
+    'Cookie': '__dcfduid=71a5e270e21911eda7d527c35b533d1e; __sdcfduid=71a5e271e21911eda7d527c35b533d1eee1da1e23a275b8013c901c63bcaee7367cf44d366b133dafd9cadeee693dfa7; __cfruid=84f26683734a341bbf2183fe0872e1537c9142c2-1695244587; cf_clearance=u8dspIx6OXzjipIMSj1B_FVuZXGTsI3SMYf72PQY_sE-1695244592-0-1-7ab1e94a.8d7dd66c.2e092a70-0.2.1695244592; __cfruid=66fce3e8dbb31112285712e12fdce56b093da831-1695246154; __dcfduid=9e7dd8a657fe11eea37d0e3f2b1973ab; __sdcfduid=9e7dd8a657fe11eea37d0e3f2b1973abc74593cdc688e1f3eef563de743b29f38ba8ff6f4c18815c9c2157621ae95dd0',
+    'authorization': 'NzU4OTQ3ODI4Njk2ODc1MDMw.G46Ixn.RFc45T3EbeaeYyid2WJsKSPfxw6sqracsOteZw',
+    'Content-Type': 'application/json'
 }
+
 
 def sendMessage(channel_id):
     url = url = "https://discord.com/api/v9/channels/"+channel_id+"/messages"
@@ -34,48 +44,105 @@ def sendMessage(channel_id):
     root.update_idletasks()  # Update the tkinter GUI to show the log in real-time
     if response.status_code == 200:
         log_text.insert(tk.END, f"Msg Posted at: {time.strftime('%H:%M:%S')}\n")
+        log_text.see(tk.END)  # Scrolls the log text to show the latest update
+        root.update_idletasks()
         return True
     return False
 
-def slotBooking(selectedSlots):
-    execution_times = ["16:11:50", "16:17:50", "16:23:50", "16:29:50", "16:32:50"]
-    index = 0
+def sendTestMessage(channel_id):
+    url = url = "https://discord.com/api/v9/channels/"+channel_id+"/messages"
+    response = requests.request("POST", url, headers=headers, data=testPayload)
+    root.update_idletasks()  # Update the tkinter GUI to show the log in real-time
+    if response.status_code == 200:
+        return True
+    return False
 
+
+def slotBooking(selectedSlots):
+    execution_times = ["16:11:58", "16:17:58",
+                       "16:23:58", "16:29:58", "16:32:58"]
+    slot_timings = ["10:00 PM", "11:00 PM",
+                       "12:00 AM", "01:00 AM"]
+    index = 0
+    
     while True:
         current_time = time.strftime("%H:%M:%S")
         target_time = execution_times[index]
         next_target_time = execution_times[index+1]
 
         if selectedSlots[index]:
-            log_text.insert(tk.END, "Trying To Book Slot... Please Wait....\n")
-            if current_time >= target_time and current_time<= next_target_time:
+            log_text.insert(tk.END, f"Trying To Book Slot {index+1}... Please Wait....\n")
+            # Scrolls the log text to show the latest update
+            log_text.see(tk.END)
+            root.update_idletasks()
+            if current_time >= target_time and current_time <= next_target_time:
                 if sendMessage(channel_urls.get(str(index))):
-                    log_text.insert(tk.END, f"Booked for : {target_time}\n")
+                    log_text.insert(tk.END, f"Booked for : {slot_timings[index]}\n")
+                    # Scrolls the log text to show the latest update
+                    log_text.see(tk.END)
+                    root.update_idletasks()
+                    speak(f"Booked Slot for {slot_timings[index]}")
                     index += 1
             elif current_time > next_target_time:
                 log_text.insert(tk.END, "Time Overpassed!!!!!!!\n")
-                log_text.see(tk.END)  # Scrolls the log text to show the latest update
+                # Scrolls the log text to show the latest update
+                log_text.see(tk.END)
                 root.update_idletasks()  # Update the tkinter GUI to show the log in real-time
-                index+=1
+                index += 1
+                log_text.insert(tk.END, "Trying To Book Slot... Please Wait....\n")
+                # Scrolls the log text to show the latest update
+                log_text.see(tk.END)
+                root.update_idletasks()
         else:
-            index+=1
+            index += 1
+            log_text.insert(tk.END, "Trying To Book Slot... Please Wait....\n")
+            # Scrolls the log text to show the latest update
+            log_text.see(tk.END)
+            root.update_idletasks()
 
         if index == 4:
             log_text.insert(tk.END, "Slot Booking Completed\n")
+            # Scrolls the log text to show the latest update
+            log_text.see(tk.END)
+            root.update_idletasks()
             break
 
-        time.sleep(2)
+        time.sleep(1)
+
+def testLogin():
+    if sendTestMessage(channel_urls.get("test")):
+        log_text.insert(tk.END, "Login Validated\n")
+        log_text.see(tk.END)
+        return True
+    return False
+
 
 def run_button_clicked():
+    # First test and then start
     log_text.delete(1.0, tk.END)  # Clear the log area
-    log_text.insert(tk.END, "Slot Booking Started\n")
-    t = threading.Thread(target=slotBooking, args=([var0.get(), var1.get(), var2.get(), var3.get()],))
-    t.start()
+    if testLogin():
+        log_text.insert(tk.END, "Slot Booking Started\n")
+        log_text.see(tk.END)  # Scrolls the log text to show the latest update
+        root.update_idletasks()
+        t = threading.Thread(target=slotBooking, args=(
+            [var0.get(), var1.get(), var2.get(), var3.get()],))
+        t.start()
+    else:
+        print("Login Failed. Please Update the token...")
+        log_text.insert(tk.END, "Login Failed. Please Update the token...\n")
+        # Scrolls the log text to show the latest update
+        log_text.see(tk.END)
+        root.update_idletasks()
+        speak("Login Failed. Please Update the token...")
 
 def exit_button_clicked():
     root.quit()
 
-if __name__=="__main__":
+def speak(text):
+    if os.name == "posix":
+        subprocess.call(["say",text])
+
+if __name__ == "__main__":
     root = tk.Tk()
     root.title("T3 Slot Booking")
 
@@ -102,7 +169,6 @@ if __name__=="__main__":
     # Run Button
     run_button = tk.Button(root, text="Run", command=run_button_clicked)
     run_button.pack(pady=10)
-    
 
     # Exit Button
     exit_button = tk.Button(root, text="Exit", command=exit_button_clicked)
