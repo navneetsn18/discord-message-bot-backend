@@ -47,9 +47,10 @@ def slotBooking(selectedSlots):
         next_target_time = execution_times[index+1]
 
         if selectedSlots[index]:
+            log_text.insert(tk.END, "Trying To Book Slot... Please Wait....\n")
             if current_time >= target_time and current_time<= next_target_time:
                 if sendMessage(channel_urls.get(str(index))):
-                    log_text.insert(tk.end, f"Booked for : {target_time}\n")
+                    log_text.insert(tk.END, f"Booked for : {target_time}\n")
                     index += 1
             elif current_time > next_target_time:
                 log_text.insert(tk.END, "Time Overpassed!!!!!!!\n")
@@ -79,7 +80,7 @@ if __name__=="__main__":
     root.title("T3 Slot Booking")
 
     # Heading
-    heading_label = tk.Label(root, text="Loop Executor", font=("Arial", 16))
+    heading_label = tk.Label(root, text="T3 Slot Booking", font=("Arial", 16))
     heading_label.pack(pady=10)
 
     # Checkboxes
